@@ -12,7 +12,7 @@ A local-first Windows desktop app for indexing professional documents and answer
 
 ## Requirements
 
-- Windows 10/11, Python 3.12+, Node.js 20+, npm.
+- Windows 10/11, Python 3.12+, Node.js 22.12+, npm.
 - Gemini API key is optional, configured only in the backend environment.
 
 ## Setup (PowerShell)
@@ -20,16 +20,17 @@ A local-first Windows desktop app for indexing professional documents and answer
 ```powershell
 cd "C:\path\to\interview-copilot"
 py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r backend\requirements.txt
+& .\.venv\Scripts\python.exe -m pip install --upgrade pip
+& .\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
 Copy-Item .env.example .env
 # Optional: edit .env and set GEMINI_API_KEY=your-key
-npm install
-npm run dev
+$env:INTERVIEW_COPILOT_PYTHON = (Resolve-Path .\.venv\Scripts\python.exe).Path
+npm.cmd install
+npm.cmd run install:electron
+npm.cmd run dev
 ```
 
-The desktop app starts the local API at `http://127.0.0.1:8765`; backend can also be started separately with `python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8765`. API docs: `http://127.0.0.1:8765/docs`.
+The direct venv Python commands avoid requiring PowerShell script activation. `npm.cmd` avoids PowerShell's `npm.ps1` execution-policy restriction. The one-time Electron install command downloads the desktop runtime. The desktop app starts the local API at `http://127.0.0.1:8765`; backend can also be started separately with `.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8765`. API docs: `http://127.0.0.1:8765/docs`.
 
 ## Gemini configuration
 
@@ -62,6 +63,6 @@ npm run build
 
 - Backend: `5 passed, 1 skipped`. The PDF extraction test is skipped on this workstation because Windows Application Control blocks the downloaded PyMuPDF native extension. The backend itself imports successfully, and TXT, DOCX, ingestion, FTS search, duplicate detection, deletion, and chat context tests pass.
 - TypeScript: `npx tsc --noEmit` passes, and the Electron main-process TypeScript compiles.
-- Frontend bundle: `npm run build` reaches Vite but cannot load Rollup's native Windows addon because Windows Application Control blocks it. Re-run on a workstation that permits this signed/native build dependency.
+- Frontend bundle: `npm.cmd run build` passes using Rollup's official WASM build, avoiding the native add-on blocked by Windows Application Control.
 - Secrets: no API key is committed; `GEMINI_API_KEY` is read from the backend environment.
 - Dependency audit: the refreshed npm dependency tree reports zero vulnerabilities.

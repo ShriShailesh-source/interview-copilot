@@ -5,9 +5,10 @@
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "concurrently -k \"npm:dev:renderer\" \"npm:dev:electron\"",
-    "dev:renderer": "vite --host 127.0.0.1",
+    "dev:renderer": "node scripts/use-rollup-wasm.cjs && vite --host 127.0.0.1",
     "dev:electron": "wait-on http://127.0.0.1:5173 && tsx desktop/electron/main.ts",
-    "build": "tsc --noEmit && vite build && tsc desktop/electron/main.ts --outDir dist-electron --module commonjs --target ES2022 --esModuleInterop --skipLibCheck",
+    "install:electron": "install-electron",
+    "build": "node scripts/use-rollup-wasm.cjs && tsc --noEmit && vite build && tsc desktop/electron/main.ts --outDir dist-electron --module commonjs --target ES2022 --esModuleInterop --skipLibCheck",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -16,6 +17,7 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@rollup/wasm-node": "^4.70.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
