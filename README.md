@@ -32,6 +32,8 @@ npm.cmd run dev
 
 The direct venv Python commands avoid requiring PowerShell script activation. `npm.cmd` avoids PowerShell's `npm.ps1` execution-policy restriction. The one-time Electron install command downloads the desktop runtime. The desktop app starts the local API at `http://127.0.0.1:8765`; backend can also be started separately with `.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8765`. API docs: `http://127.0.0.1:8765/docs`.
 
+If Windows Application Control blocks the Electron executable, run the same React app in your browser instead: set `INTERVIEW_COPILOT_PYTHON` as above, run `npm.cmd run dev:browser`, then open `http://127.0.0.1:5173`. This starts the local backend and Vite renderer together.
+
 ## Gemini configuration
 
 Put `GEMINI_API_KEY=...` in the root `.env` file. The key stays in the backend process and is never sent to the renderer. The provider uses Google's `gemini-2.5-flash` generateContent API. Restart the app after changing the key.

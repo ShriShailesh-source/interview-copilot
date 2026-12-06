@@ -5,8 +5,10 @@
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "concurrently -k \"npm:dev:renderer\" \"npm:dev:electron\"",
+    "dev:browser": "concurrently -k \"npm:dev:backend\" \"npm:dev:renderer\"",
+    "dev:backend": "node scripts/run-backend.cjs",
     "dev:renderer": "node scripts/use-rollup-wasm.cjs && vite --host 127.0.0.1",
-    "dev:electron": "wait-on http://127.0.0.1:5173 && tsx desktop/electron/main.ts",
+    "dev:electron": "tsc desktop/electron/main.ts --outDir dist-electron --module commonjs --target ES2022 --esModuleInterop --skipLibCheck && wait-on http://127.0.0.1:5173 && electron .",
     "install:electron": "install-electron",
     "build": "node scripts/use-rollup-wasm.cjs && tsc --noEmit && vite build && tsc desktop/electron/main.ts --outDir dist-electron --module commonjs --target ES2022 --esModuleInterop --skipLibCheck",
     "preview": "vite preview"
@@ -26,7 +28,6 @@
     "electron": "^45.6.1",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.16",
-    "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vite": "^6.0.3",
     "wait-on": "^8.0.1"
